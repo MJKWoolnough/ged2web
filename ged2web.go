@@ -52,7 +52,7 @@ func (g *gedcomData) Set(id uint64, data data) {
 	(*g)[id] = data
 }
 
-func (g gedcomData) WriteTo(w io.Writer) {
+func (g gedcomData) writeTo(w io.Writer) {
 	for n, d := range g {
 		if n == 0 {
 			io.WriteString(w, "[")
@@ -116,7 +116,7 @@ func run() error {
 		io.WriteString(wr, jsStart)
 	}
 
-	indis.WriteTo(wr)
+	indis.writeTo(wr)
 
 	if *module {
 		io.WriteString(wr, modMid)
@@ -124,7 +124,7 @@ func run() error {
 		io.WriteString(wr, jsMid)
 	}
 
-	fams.WriteTo(wr)
+	fams.writeTo(wr)
 
 	if *html {
 		io.WriteString(wr, jsEnd)
