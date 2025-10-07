@@ -165,66 +165,74 @@ func processGedcom(f io.Reader) (gedcomData, gedcomData, error) {
 
 		switch t := record.(type) {
 		case *gedcom.Individual:
-			person := append(make(data, 4, 6+len(t.SpouseOf)), "0", "0")
-
-			if len(t.PersonalNameStructure) > 0 {
-				name := strings.Split(string(t.PersonalNameStructure[0].NamePersonal), "/")
-
-				var firstName, lastName string
-
-				if t.Death.Date == "" {
-					firstName = strings.Split(name[0], " ")[0]
-				} else {
-					firstName = strings.TrimSpace(name[0])
-				}
-
-				if len(name) > 1 {
-					lastName = strings.TrimSpace(name[1])
-				}
-
-				person[0] = strconv.Quote(firstName)
-				person[1] = strconv.Quote(lastName)
-			}
-
-			if t.Death.Date != "" {
-				person[2] = strconv.Quote(strings.TrimSpace(string(t.Birth.Date)))
-				person[3] = strconv.Quote(strings.TrimSpace(string(t.Death.Date)))
-			}
-
-			switch t.Gender {
-			case "F", "f", "Female", "FEMALE", "female":
-				person[4] = "2"
-			case "M", "m", "Male", "MALE", "male":
-				person[4] = "1"
-			}
-
-			if len(t.ChildOf) > 0 {
-				person[5] = strconv.FormatUint(famIDs.GetID(t.ChildOf[0].ID), 10)
-			}
-
-			for _, spouse := range t.SpouseOf {
-				person = append(person, strconv.FormatUint(famIDs.GetID(spouse.ID), 10))
-			}
-
-			indis.Set(indiIDs.GetID(t.ID), person)
+			processIndividual(t, &indis, indiIDs, famIDs)
 		case *gedcom.Family:
-			family := append(make(data, 0, 2+len(t.Children)), "0", "0")
-
-			if t.Husband != "" {
-				family[0] = strconv.FormatUint(indiIDs.GetID(t.Husband), 10)
-			}
-
-			if t.Wife != "" {
-				family[1] = strconv.FormatUint(indiIDs.GetID(t.Wife), 10)
-			}
-
-			for _, child := range t.Children {
-				family = append(family, strconv.FormatUint(indiIDs.GetID(child), 10))
-			}
-
-			fams.Set(famIDs.GetID(t.ID), family)
+			processFamily(t, &fams, indiIDs, famIDs)
 		}
 	}
 
 	return indis, fams, nil
+}
+
+func processIndividual(t *gedcom.Individual, indis *gedcomData, indiIDs, famIDs idMap) {
+	person := append(make(data, 4, 6+len(t.SpouseOf)), "0", "0")
+
+	if len(t.PersonalNameStructure) > 0 {
+		name := strings.Split(string(t.PersonalNameStructure[0].NamePersonal), "/")
+
+		var firstName, lastName string
+
+		if t.Death.Date == "" {
+			firstName = strings.Split(name[0], " ")[0]
+		} else {
+			firstName = strings.TrimSpace(name[0])
+		}
+
+		if len(name) > 1 {
+			lastName = strings.TrimSpace(name[1])
+		}
+
+		person[0] = strconv.Quote(firstName)
+		person[1] = strconv.Quote(lastName)
+	}
+
+	if t.Death.Date != "" {
+		person[2] = strconv.Quote(strings.TrimSpace(string(t.Birth.Date)))
+		person[3] = strconv.Quote(strings.TrimSpace(string(t.Death.Date)))
+	}
+
+	switch t.Gender {
+	case "F", "f", "Female", "FEMALE", "female":
+		person[4] = "2"
+	case "M", "m", "Male", "MALE", "male":
+		person[4] = "1"
+	}
+
+	if len(t.ChildOf) > 0 {
+		person[5] = strconv.FormatUint(famIDs.GetID(t.ChildOf[0].ID), 10)
+	}
+
+	for _, spouse := range t.SpouseOf {
+		person = append(person, strconv.FormatUint(famIDs.GetID(spouse.ID), 10))
+	}
+
+	indis.Set(indiIDs.GetID(t.ID), person)
+}
+
+func processFamily(t *gedcom.Family, fams *gedcomData, indiIDs, famIDs idMap) {
+	family := append(make(data, 0, 2+len(t.Children)), "0", "0")
+
+	if t.Husband != "" {
+		family[0] = strconv.FormatUint(indiIDs.GetID(t.Husband), 10)
+	}
+
+	if t.Wife != "" {
+		family[1] = strconv.FormatUint(indiIDs.GetID(t.Wife), 10)
+	}
+
+	for _, child := range t.Children {
+		family = append(family, strconv.FormatUint(indiIDs.GetID(child), 10))
+	}
+
+	fams.Set(famIDs.GetID(t.ID), family)
 }
