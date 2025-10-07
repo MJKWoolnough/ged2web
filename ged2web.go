@@ -77,7 +77,7 @@ func run() error {
 		err    error
 		input  = flag.String("i", "-", "gedcom file")
 		output = flag.String("o", "-", "output file")
-		html   = flag.Bool("h", false, "create full HTML file")
+		html   = flag.Bool("H", false, "create full HTML file")
 		module = flag.Bool("m", false, "just create gecom module")
 		f      = os.Stdin
 		w      = os.Stdout
