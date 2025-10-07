@@ -22,7 +22,7 @@ fi;
 
 	echo -n "	jsStart   = \"";
 
-	jspacker -i /ged2web.js -n -x | terser -m --module --compress pure_getters,passes=3 --ecma 6 | tr -d '\n' | sed -e 's/\\/\\\\/g' -e 's/"/\\\"/g' -e 's/\(.*=\[\)\(\],[^=]*=\[\)\]/\1\"'"\n"'	jsMid     = \"\2\"'"\n"'	jsEnd     = \"\]/';
+	jspacker -i /ged2web.js -n | terser -m --module --compress pure_getters,passes=3 --ecma 6 | tr -d '\n' | sed -e 's/\\/\\\\/g' -e 's/"/\\\"/g' -e 's/\(.*=\[\)\(\],[^=]*=\[\)\]/\1\"'"\n"'	jsMid     = \"\2\"'"\n"'	jsEnd     = \"\]/';
 
 	echo "\"";
 
