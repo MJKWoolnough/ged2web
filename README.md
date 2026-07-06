@@ -17,7 +17,7 @@ The flags in full, are:
 
 ## Example
 
-A normal example of usage, to generate a full HTML SPA from a gedcom file, would be done with the following command:
+A normal example of usage, to generate a full HTML SPA from a GEDCOM file, would be done with the following command:
 
 ```bash
 ./ged2web -i myFamily.ged -o familytree.html -H
